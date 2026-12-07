@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import order_items_table, order_status_badge %}
+{% block title %}Order #{{ order.id }} - Admin - Mini Shop{% endblock %}
+{% block content %}
+  {% set active = 'orders' %}
+  {% include "admin/_nav.html" %}
+  <div class="mx-auto" style="max-width: 50rem">
+    <h1 class="display-6 fw-bold mb-4">Order #{{ order.id }}</h1>
+    <div class="row g-4 mb-4">
+      <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h2 class="h5">Customer</h2>
+            <dl class="row mb-0">
+              <dt class="col-sm-4">Placed on</dt><dd class="col-sm-8">{{ order.created_at|datetime }}</dd>
+              <dt class="col-sm-4">Name</dt><dd class="col-sm-8 text-break-anywhere">{{ order.customer_name }}</dd>
+              <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break-anywhere">{{ order.email }}</dd>
+              <dt class="col-sm-4">Address</dt><dd class="col-sm-8 text-break-anywhere">{{ order.address }}</dd>
+              <dt class="col-sm-4">Account</dt><dd class="col-sm-8">{% if order.customer %}<a href="{{ url_for('admin_customer_edit', customer_id=order.customer.id) }}">{{ order.customer.full_name }}</a>{% else %}Guest checkout{% endif %}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h2 class="h5">Status</h2>
+            <p>Current status: {{ order_status_badge(order.status) }}</p>
+            {% if order.next_status %}
+              <form method="post" action="{{ url_for('admin_order_status', order_id=order.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="form-label" for="new-status">Change status to</label>
+                <select class="form-select mb-3" id="new-status" name="status">
+                  <option value="{{ order.next_status }}">{{ order.next_status }}</option>
+                </select>
+                <button class="btn btn-primary">Save status</button>
+              </form>
+              <p class="form-text mb-0">Orders move forward only: Placed, then Shipped, then Completed.</p>
+            {% else %}
+              <p class="text-secondary mb-0">This order is completed. No further status changes are available.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Items</h2>
+        {{ order_items_table(order) }}
+      </div>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin_orders') }}">&larr; Back to orders</a>
+  </div>
+{% endblock %}

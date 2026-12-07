@@ -1,56 +1,10 @@
-import re
+"""The inherited starter tests, kept working as the system evolved."""
 
-import pytest
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import select
 
-import mini_shop.main as main_module
-from mini_shop.database import Base
-from mini_shop.models import Admin, Category, Order, Product
+from mini_shop.models import Order
 
-
-@pytest.fixture()
-def database_factory(tmp_path):
-    engine = create_engine(
-        f"sqlite:///{tmp_path / 'test.db'}",
-        connect_args={"check_same_thread": False},
-    )
-    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    Base.metadata.create_all(engine)
-    with factory() as database:
-        category = Category(name="Test")
-        database.add(category)
-        database.flush()
-        database.add(
-            Product(
-                name="Test Product",
-                description="Example",
-                price="10.00",
-                category=category,
-            )
-        )
-        admin = Admin(username="admin")
-        admin.set_password("test-password")
-        database.add(admin)
-        database.commit()
-    yield factory
-    Base.metadata.drop_all(engine)
-    engine.dispose()
-
-
-@pytest.fixture()
-def client(database_factory, monkeypatch):
-    monkeypatch.setattr(main_module, "SessionLocal", database_factory)
-    main_module.app.config.update(TESTING=True, SECRET_KEY="test-secret-key")
-    with main_module.app.test_client() as test_client:
-        yield test_client
-
-
-def csrf_from(response):
-    html = response.get_data(as_text=True)
-    match = re.search(r'name="csrf_token" value="([^"]+)"', html)
-    assert match is not None
-    return match.group(1)
+from helpers import ADMIN_PASSWORD, checkout_data, checkout_token_from, csrf_from
 
 
 def test_catalog_lists_products(client):
@@ -87,7 +41,7 @@ def test_admin_can_log_in(client):
         data={
             "csrf_token": csrf,
             "username": "admin",
-            "password": "test-password",
+            "password": ADMIN_PASSWORD,
         },
         follow_redirects=True,
     )
@@ -98,15 +52,13 @@ def test_admin_can_log_in(client):
 def test_checkout_creates_order(client, database_factory):
     csrf = csrf_from(client.get("/"))
     client.post("/cart/items/1", data={"csrf_token": csrf})
-    csrf = csrf_from(client.get("/checkout"))
+    page = client.get("/checkout")
     response = client.post(
         "/checkout",
-        data={
-            "csrf_token": csrf,
-            "name": "Student Tester",
-            "email": "student@example.edu",
-            "address": "100 College Avenue",
-        },
+        data=checkout_data(
+            csrf_token=csrf_from(page),
+            checkout_token=checkout_token_from(page),
+        ),
         follow_redirects=True,
     )
     assert response.status_code == 200

@@ -1,26 +1,58 @@
 {% extends "base.html" %}
+{% from "_macros.html" import field, textarea, form_alert %}
 {% block title %}Checkout - Mini Shop{% endblock %}
 {% block content %}
+  <h1 class="display-6 fw-bold mb-4">Checkout</h1>
   <div class="row g-4">
     <div class="col-lg-7">
-      <form method="post" class="card card-body shadow-sm p-4">
+      <form method="post" action="{{ url_for('submit_checkout') }}" class="card card-body shadow-sm p-4 needs-validation" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <h1 class="fw-bold">Checkout</h1>
-        <p class="text-secondary">This is a mock checkout. No payment is collected.</p>
-        {% if errors %}<div class="alert alert-danger"><ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
-        <label class="form-label mt-2">Name<input class="form-control" name="name" value="{{ form.get('name', '') }}" required></label>
-        <label class="form-label mt-3">Email<input class="form-control" type="email" name="email" value="{{ form.get('email', '') }}" required></label>
-        <label class="form-label mt-3">Delivery address<textarea class="form-control" name="address" rows="4" required>{{ form.get('address', '') }}</textarea></label>
-        <button class="btn btn-primary mt-4">Place mock order</button>
+        <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+        {{ form_alert(errors) }}
+
+        <h2 class="h5">Shipping details</h2>
+        {{ field('name', 'Full name', form, errors, autocomplete='name', hint='Enter your full name (at least 2 characters).', extra={'minlength': 2, 'maxlength': 150}) }}
+        {{ field('email', 'Email', form, errors, type='email', autocomplete='email', hint='Enter a valid email address, like name@example.com.') }}
+        {{ textarea('address', 'Delivery address', form, errors, autocomplete='street-address', hint='Enter a delivery address of at least 10 characters.', extra={'minlength': 10, 'maxlength': 500}) }}
+
+        <h2 class="h5 mt-3">Payment details</h2>
+        <div class="alert alert-info small" role="note">
+          This is a mock checkout for a course project - no money is collected and card details are never saved.
+          Use the test card <strong>4242 4242 4242 4242</strong> with any future expiry date and any 3-digit security code.
+        </div>
+        {{ field('card_number', 'Card number', form, errors, autocomplete='cc-number', hint='Enter the card number.', extra={'inputmode': 'numeric', 'maxlength': 23, 'placeholder': '4242 4242 4242 4242'}) }}
+        <div class="row">
+          <div class="col-6">
+            {{ field('card_expiry', 'Expiry date', form, errors, autocomplete='cc-exp', hint='Enter the expiry date as MM/YY.', extra={'inputmode': 'numeric', 'maxlength': 7, 'placeholder': 'MM/YY', 'pattern': '(0[1-9]|1[0-2]) ?/ ?[0-9]{2}'}) }}
+          </div>
+          <div class="col-6">
+            {{ field('card_cvv', 'Security code', form, errors, type='password', autocomplete='cc-csc', hint='Enter the 3 or 4 digit security code.', extra={'inputmode': 'numeric', 'maxlength': 4, 'pattern': '[0-9]{3,4}'}) }}
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="submit" class="btn btn-success btn-lg">Place order</button>
+          <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('view_cart') }}">Back to cart</a>
+        </div>
       </form>
     </div>
     <div class="col-lg-5">
-      <aside class="card card-body bg-dark text-white">
-        <h2 class="h4">Order summary</h2>
-        {% for row in rows %}<div class="d-flex justify-content-between mt-2"><span>{{ row.quantity }} × {{ row.product.name }}</span><span>${{ '%.2f'|format(row.line_total) }}</span></div>{% endfor %}
-        <div class="d-flex justify-content-between border-top mt-3 pt-3 fs-5 fw-bold"><span>Total</span><span>${{ '%.2f'|format(total) }}</span></div>
-      </aside>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5">Your order</h2>
+          <ul class="list-unstyled mb-0">
+            {% for row in rows %}
+              <li class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                <span class="text-break-anywhere">{{ row.product.name }} <span class="text-secondary">&times; {{ row.quantity }}</span></span>
+                <span>{{ row.line_total|money }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="d-flex justify-content-between fs-5 mt-3">
+            <span>Total</span><strong>{{ total|money }}</strong>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}
-

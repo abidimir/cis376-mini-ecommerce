@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, textarea, form_alert %}
+{% block title %}{{ 'Edit' if customer else 'Add' }} customer - Mini Shop{% endblock %}
+{% block content %}
+  {% set active = 'customers' %}
+  {% include "admin/_nav.html" %}
+  {% set action = url_for('admin_customer_edit', customer_id=customer.id) if customer else url_for('admin_customer_new') %}
+  <form method="post" action="{{ action }}" class="card card-body shadow-sm mx-auto p-4 needs-validation" style="max-width: 34rem" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h1 class="h3 fw-bold">{{ 'Edit' if customer else 'Add' }} customer</h1>
+    {{ form_alert(errors) }}
+    {{ field('full_name', 'Full name', form, errors, default=customer.full_name if customer else '', hint='Enter the full name (at least 2 characters).', extra={'minlength': 2, 'maxlength': 150}) }}
+    {{ field('email', 'Email', form, errors, type='email', default=customer.email if customer else '', hint='Enter a valid email address, like name@example.com.', extra={'maxlength': 254}) }}
+    {{ textarea('shipping_address', 'Shipping address', form, errors, default=customer.shipping_address if customer else '', hint='Enter a shipping address of at least 10 characters.', extra={'minlength': 10, 'maxlength': 500}) }}
+    {% if customer %}
+      {{ field('password', 'New password (optional)', form, errors, type='password', required=false, autocomplete='new-password', hint='Password must be at least 8 characters.', help='Leave blank to keep the current password.', extra={'minlength': 8, 'maxlength': 128}) }}
+    {% else %}
+      {{ field('password', 'Password', form, errors, type='password', autocomplete='new-password', hint='Password must be at least 8 characters.', help='Use at least 8 characters.', extra={'minlength': 8, 'maxlength': 128}) }}
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_customers') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

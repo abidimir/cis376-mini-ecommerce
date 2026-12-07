@@ -1,0 +1,9 @@
+.venv
+venv
+instance
+tests
+.pytest_cache
+__pycache__
+*.db
+.env*
+!.env.example

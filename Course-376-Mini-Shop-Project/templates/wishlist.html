@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Wishlist - Mini Shop{% endblock %}
+{% block content %}
+  <h1 class="display-6 fw-bold mb-4">Your wishlist</h1>
+  {% if items %}
+    <ul class="list-group shadow-sm">
+      {% for item in items %}
+        {% set available = item.product and item.product.is_available() %}
+        <li class="list-group-item py-3">
+          <div class="d-flex gap-3">
+            <div class="product-thumb" aria-hidden="true">
+              {% if item.product and item.product.image_url %}<img src="{{ item.product.image_url }}" alt="" class="w-100 h-100 object-fit-cover">{% else %}&#128717;{% endif %}
+            </div>
+            <div class="flex-grow-1" style="min-width: 0">
+              <div class="d-flex flex-wrap justify-content-between gap-2">
+                {% if available %}
+                  <a class="fw-semibold text-dark text-break-anywhere" href="{{ url_for('product_detail', product_id=item.product.id) }}">{{ item.product.name }}</a>
+                  <strong>{{ item.product.price|money }}</strong>
+                {% else %}
+                  <span class="fw-semibold text-secondary text-break-anywhere">{{ item.product.name if item.product else 'Removed product' }}</span>
+                  <span class="badge text-bg-secondary align-self-start">No longer available</span>
+                {% endif %}
+              </div>
+              <p class="text-secondary small mb-2">Saved on {{ item.added_at|datetime }}</p>
+              <div class="d-flex flex-wrap gap-2">
+                {% if available %}
+                  <form method="post" action="{{ url_for('add_to_cart', product_id=item.product_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-sm btn-primary">Add to cart</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('remove_from_wishlist', product_id=item.product_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="alert alert-secondary">Your wishlist is empty. Open a product and choose "Add to wishlist" to save it for later.</div>
+    <a class="btn btn-primary" href="{{ url_for('catalog') }}">Browse products</a>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+# Only the application folder is uploaded when deploying with the Vercel CLI.
+/*
+!/Course-376-Mini-Shop-Project
+.venv
+venv
+instance
+tests
+.pytest_cache
+__pycache__
+*.db
+.env*
+!.env.example

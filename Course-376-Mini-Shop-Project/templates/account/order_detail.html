@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import order_items_table, order_status_badge, breadcrumbs %}
+{% block title %}Order #{{ order.id }} - Mini Shop{% endblock %}
+{% block breadcrumb %}{{ breadcrumbs([('Order history', url_for('order_history')), ('Order #' ~ order.id, none)]) }}{% endblock %}
+{% block content %}
+  <div class="mx-auto" style="max-width: 46rem">
+    <h1 class="display-6 fw-bold mb-4">Order #{{ order.id }}</h1>
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Placed on</dt><dd class="col-sm-8">{{ order.created_at|datetime }}</dd>
+          <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ order_status_badge(order.status) }}</dd>
+          <dt class="col-sm-4">Name</dt><dd class="col-sm-8 text-break-anywhere">{{ order.customer_name }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break-anywhere">{{ order.email }}</dd>
+          <dt class="col-sm-4">Delivery address</dt><dd class="col-sm-8 text-break-anywhere">{{ order.address }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Items</h2>
+        {{ order_items_table(order) }}
+      </div>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('order_history') }}">&larr; Back to order history</a>
+  </div>
+{% endblock %}
