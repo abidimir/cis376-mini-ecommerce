@@ -87,7 +87,7 @@ python -m pip install -r requirements.txt
 python seed.py
 ```
 
-This creates `instance/mini_shop.db`, three sample products, and a development administrator.
+This creates `instance/mini_shop.db`, sample categories and products, a development administrator, and a demo customer account.
 
 ### 5. Start the application
 
@@ -101,14 +101,29 @@ Open these addresses:
 - Health check: <http://127.0.0.1:8000/api/health>
 - Admin login: <http://127.0.0.1:8000/admin/login>
 
-Development administrator:
+Development accounts created by `seed.py`:
 
 ```text
-Username: admin
-Password: changeme
+Administrator   Username: admin              Password: changeme
+Demo customer   Email:    demo@example.com   Password: demo-password
 ```
 
-This account is only for local development. Changing the default password and improving account management are part of the project work.
+These accounts are only for local development. Set `ADMIN_PASSWORD` and `DEMO_CUSTOMER_PASSWORD` in `.env` before running `seed.py` anywhere else.
+
+### Mock checkout
+
+Checkout is a mock: no money is collected and card details are never saved. Use these test card numbers with any future expiry date (MM/YY) and any 3-digit security code:
+
+```text
+4242 4242 4242 4242   payment approved
+4000 0000 0000 0002   payment declined
+```
+
+Any other card number is refused.
+
+### Password reset email
+
+"Forgot your password?" emails a reset link that works for one hour. Set the `SMTP_*` values in `.env` to send real email. Without a mail server the email is written to the server log, and when the app runs in debug mode (`python app.py`) or with `SHOW_RESET_LINKS=1` the link is also shown on the page so the feature can be demonstrated.
 
 Stop the server by pressing `Ctrl+C` in its terminal.
 
@@ -120,7 +135,7 @@ Make sure the virtual environment is active, then run:
 pytest
 ```
 
-The inherited tests are examples, not a complete test suite. Your team must add tests as the system evolves.
+The suite covers the catalog, cart, checkout, customer accounts, wishlist, administrator features, and the security rules (CSRF, session timeout, private data). Each test file names the requirement IDs it checks. Add tests whenever behavior changes.
 
 ## MySQL setup
 
@@ -218,6 +233,8 @@ SECRET_KEY=replace-this-with-a-long-random-value
 DATABASE_URL=mysql+pymysql://mini_shop:student_db_password@localhost/mini_shop
 ```
 
+`.env.example` also lists the optional settings: `SESSION_COOKIE_SECURE`, the sample-account passwords used by `seed.py`, the `SMTP_*` mail settings, and `SHOW_RESET_LINKS`.
+
 The `PyMySQL` driver is already installed by `requirements.txt`. You do not need to install a separate Python database connector.
 
 Create the MySQL tables and sample data, then start the app:
@@ -233,11 +250,36 @@ Never commit `.env`, a database file, or real passwords to GitHub.
 
 ## Resetting local data
 
-For SQLite, stop the server, delete `instance/mini_shop.db`, and run `python seed.py` again.
+For SQLite, stop the server and run `python seed.py --reset`. This drops every table, recreates them from the current models, and adds the sample data again.
 
 Resetting MySQL deletes shared data and should only be done with your team’s agreement. Do not drop a team database just to fix one person’s setup problem.
 
-There is no migration system in this starter. When the team changes a SQLAlchemy model, agree on how local development databases will be recreated and record the decision.
+There is no migration system in this starter. When the team changes a SQLAlchemy model, every member recreates their local database with `python seed.py --reset`. The customer, cart, wishlist and order tables changed during Assignment 4, so a database created by the original starter must be reset once.
+
+## Deploying to Vercel
+
+The app can be hosted on Vercel as a Python function. Vercel finds the Flask `app` in `app.py`, and `.vercelignore` keeps local files (virtual environment, tests, databases, `.env` files) out of the upload.
+
+1. In Vercel, create a project for this repository and set its **Root Directory** to `Course-376-Mini-Shop-Project`.
+2. Add these environment variables to the project:
+
+| Variable | Value |
+| --- | --- |
+| `SECRET_KEY` | A long random value. It must be the same for every deployment so sessions stay valid. |
+| `DATABASE_URL` | The database connection string (see below). |
+| `AUTO_SEED` | `1` - creates the tables and sample data when the server starts. |
+| `SESSION_COOKIE_SECURE` | `1` - Vercel always serves the site over HTTPS. |
+| `ADMIN_PASSWORD` | The password for the `admin` account. Never use the local default on a public site. |
+| `DEMO_CUSTOMER_PASSWORD` | The password for the demo customer account. |
+
+3. Deploy with `vercel --prod` from this directory, or by pushing to the connected branch.
+
+**Database on Vercel.** Vercel functions cannot keep files, so the local SQLite file does not work there. Two options:
+
+- `DATABASE_URL=sqlite:////tmp/mini_shop.db` - a temporary demo database. It needs no other service, but accounts, carts and orders are erased whenever Vercel restarts the function.
+- `DATABASE_URL=mysql+pymysql://USER:PASSWORD@HOST/DATABASE` - a hosted MySQL database, which keeps the data (NFR-COMP-01).
+
+Password-reset emails need the `SMTP_*` variables. Do not set `SHOW_RESET_LINKS=1` on a public site: it shows the reset link to whoever asks for it.
 
 ## How to make a code change
 
@@ -275,9 +317,17 @@ mini_shop/database.py        database engine and sessions
 mini_shop/models.py          SQLAlchemy database models
 mini_shop/schemas.py         Pydantic validation models
 mini_shop/main.py            Flask customer and admin routes
+mini_shop/services.py        mock payment gateway and password-reset email
 templates/                   server-rendered Jinja pages
+templates/_macros.html       shared form fields, badges and tables
+templates/account/           profile and order history pages
+templates/admin/             administrator pages
 static/styles.css            a few project-specific styles
-tests/test_app.py            starter automated tests
+static/app.js                client-side form checks (optional enhancement)
+static/products/             sample product pictures
+tests/conftest.py            test database and browser fixtures
+tests/helpers.py             small helpers shared by the tests
+tests/test_*.py              automated tests, grouped by feature
 requirements.txt             Python packages
 .env.example                 configuration example
 ```

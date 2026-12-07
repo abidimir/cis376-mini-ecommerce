@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import order_status_badge %}
+{% block title %}Order history - Mini Shop{% endblock %}
+{% block content %}
+  <h1 class="display-6 fw-bold mb-4">Order history</h1>
+  {% if orders %}
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Order</th><th>Date</th><th class="text-end">Total</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.created_at|datetime }}</td>
+                <td class="text-end">{{ order.total|money }}</td>
+                <td>{{ order_status_badge(order.status) }}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('order_detail', order_id=order.id) }}">View<span class="visually-hidden"> order #{{ order.id }}</span></a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-secondary">You have not placed any orders yet.</div>
+    <a class="btn btn-primary" href="{{ url_for('catalog') }}">Browse products</a>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Your profile - Mini Shop{% endblock %}
+{% block content %}
+  <div class="mx-auto" style="max-width: 40rem">
+    <h1 class="display-6 fw-bold mb-4">Your profile</h1>
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Full name</dt><dd class="col-sm-8 text-break-anywhere">{{ customer.full_name }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break-anywhere">{{ customer.email }}</dd>
+          <dt class="col-sm-4">Shipping address</dt><dd class="col-sm-8 text-break-anywhere">{{ customer.shipping_address or 'Not provided yet' }}</dd>
+          <dt class="col-sm-4">Member since</dt><dd class="col-sm-8">{{ customer.created_at|datetime }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{{ url_for('profile_edit') }}">Edit profile</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('order_history') }}">Order history</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('view_wishlist') }}">Wishlist</a>
+    </div>
+  </div>
+{% endblock %}

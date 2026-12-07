@@ -1,41 +1,25 @@
 {% extends "base.html" %}
-
 {% block title %}Login - Mini Shop{% endblock %}
-
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="text-center mb-4">Customer Login</h2>
-
-                <form method="POST" action="{{ url_for('login') }}">
-                    <input type="hidden" name="csrf_token"
-                           value="{{ csrf_token }}">
-
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email"
-                               class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password"
-                               class="form-control" required>
-                    </div>
-
-                    <button class="btn btn-primary w-100">
-                        Login
-                    </button>
-                </form>
-
-                <p class="text-center mt-3">
-                    Don't have an account?
-                    <a href="{{ url_for('signup') }}">Sign Up</a>
-                </p>
-            </div>
-        </div>
+  <form method="post" action="{{ url_for('login') }}" class="card card-body shadow-sm mx-auto p-4 needs-validation" style="max-width: 30rem" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    <h1 class="h3 fw-bold">Login</h1>
+    <p class="text-secondary">Log in to see your saved cart, wishlist and orders.</p>
+    <div class="mb-3">
+      <label class="form-label" for="field-email">Email</label>
+      <input class="form-control" id="field-email" type="text" name="email" value="{{ email }}" autocomplete="username" maxlength="254" required>
+      <div class="invalid-feedback">Enter your email.</div>
     </div>
-</div>
+    <div class="mb-3">
+      <label class="form-label" for="field-password">Password</label>
+      <input class="form-control" id="field-password" type="password" name="password" autocomplete="current-password" required>
+      <div class="invalid-feedback">Enter your password.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Login</button>
+    <div class="d-flex flex-wrap justify-content-between gap-2 mt-3 small">
+      <a href="{{ url_for('forgot_password') }}">Forgot your password?</a>
+      <a href="{{ url_for('signup') }}">New here? Create an account</a>
+    </div>
+  </form>
 {% endblock %}

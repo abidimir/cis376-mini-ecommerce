@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin categories - Mini Shop{% endblock %}
+{% block content %}
+  {% set active = 'categories' %}
+  {% include "admin/_nav.html" %}
+  <h1 class="display-6 fw-bold mb-0">Categories</h1>
+  <p class="text-secondary mb-4">Categories group products so shoppers can filter the catalog.</p>
+
+  <form method="post" action="{{ url_for('admin_category_new') }}" class="card card-body shadow-sm mb-4 needs-validation" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="form-label" for="new-category">New category name</label>
+    <div class="d-flex flex-wrap gap-2">
+      <div class="flex-grow-1">
+        <input class="form-control" id="new-category" name="name" maxlength="100" required>
+        <div class="invalid-feedback">Enter a category name.</div>
+      </div>
+      <div><button type="submit" class="btn btn-primary">Add category</button></div>
+    </div>
+  </form>
+
+  {% if categories %}
+    <ul class="list-group shadow-sm">
+      {% for category in categories %}
+        <li class="list-group-item py-3">
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+            <form method="post" action="{{ url_for('admin_category_rename', category_id=category.id) }}" class="d-flex flex-wrap align-items-end gap-2 flex-grow-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <div class="flex-grow-1">
+                <label class="form-label small mb-1" for="category-{{ category.id }}">Category name ({{ category.products|length }} product{{ '' if category.products|length == 1 else 's' }})</label>
+                <input class="form-control" id="category-{{ category.id }}" name="name" value="{{ category.name }}" maxlength="100" required>
+              </div>
+              <button class="btn btn-outline-primary">Rename</button>
+            </form>
+            <a class="btn btn-outline-danger" href="{{ url_for('admin_category_delete_page', category_id=category.id) }}" aria-label="Delete {{ category.name }}">Delete</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="alert alert-secondary">There are no categories yet. Add one before creating products.</div>
+  {% endif %}
+{% endblock %}

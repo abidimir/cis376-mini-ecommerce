@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Mini Shop{% endblock %}
+{% block content %}
+  <div class="text-center py-5">
+    <p class="display-1 fw-bold text-primary mb-0">{{ code }}</p>
+    <h1 class="h3">{{ title }}</h1>
+    <p class="text-secondary">{{ text }}</p>
+    <a class="btn btn-primary" href="{{ url_for('catalog') }}">Return to products</a>
+  </div>
+{% endblock %}

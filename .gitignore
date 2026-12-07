@@ -12,7 +12,9 @@ htmlcov/
 
 # Local config and data
 .env
-.env.example
+.env.*
+!.env.example
+.vercel/
 instance/
 *.db
 
@@ -22,3 +24,6 @@ instance/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Local assistant tooling
+.claude/

@@ -1,0 +1,9 @@
+{# Shared admin section menu. Set `active` before including this file. #}
+<nav class="mb-4" aria-label="Admin sections">
+  <ul class="nav nav-pills flex-wrap gap-1">
+    <li class="nav-item"><a class="nav-link{% if active == 'products' %} active{% endif %}" {% if active == 'products' %}aria-current="page"{% endif %} href="{{ url_for('admin_dashboard') }}">Products</a></li>
+    <li class="nav-item"><a class="nav-link{% if active == 'categories' %} active{% endif %}" {% if active == 'categories' %}aria-current="page"{% endif %} href="{{ url_for('admin_categories') }}">Categories</a></li>
+    <li class="nav-item"><a class="nav-link{% if active == 'customers' %} active{% endif %}" {% if active == 'customers' %}aria-current="page"{% endif %} href="{{ url_for('admin_customers') }}">Customers</a></li>
+    <li class="nav-item"><a class="nav-link{% if active == 'orders' %} active{% endif %}" {% if active == 'orders' %}aria-current="page"{% endif %} href="{{ url_for('admin_orders') }}">Orders</a></li>
+  </ul>
+</nav>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete product - Mini Shop{% endblock %}
+{% block content %}
+  {% set active = 'products' %}
+  {% include "admin/_nav.html" %}
+  <div class="card card-body shadow-sm mx-auto p-4" style="max-width: 34rem">
+    <h1 class="h3 fw-bold">Are you sure?</h1>
+    <p>You are about to delete <strong class="text-break-anywhere">{{ product.name }}</strong> ({{ product.price|money }}).</p>
+    <p class="text-secondary">The product will be removed from the catalog, carts and wishlists. This cannot be undone. Past orders keep their own copy of the product name and price.</p>
+    <form method="post" action="{{ url_for('admin_product_delete', product_id=product.id) }}" class="d-flex flex-wrap gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="confirm" value="yes">
+      <button class="btn btn-danger">Yes, delete product</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

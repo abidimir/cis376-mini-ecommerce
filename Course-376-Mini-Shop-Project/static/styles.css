@@ -1,4 +1,8 @@
 body { min-height: 100vh; }
-.product-image { height: 12rem; display: grid; place-items: center; font-size: 4rem; background: linear-gradient(135deg, #dbeafe, #ccfbf1); }
-.product-detail-image { min-height: 22rem; display: grid; place-items: center; font-size: 6rem; background: linear-gradient(135deg, #dbeafe, #ccfbf1); }
-
+.product-image { height: 12rem; display: grid; place-items: center; font-size: 4rem; background: linear-gradient(135deg, #dbeafe, #ccfbf1); overflow: hidden; }
+.product-detail-image { min-height: 22rem; display: grid; place-items: center; font-size: 6rem; background: linear-gradient(135deg, #dbeafe, #ccfbf1); overflow: hidden; }
+.product-thumb { width: 3.5rem; height: 3.5rem; display: grid; place-items: center; font-size: 1.5rem; flex-shrink: 0; border-radius: .5rem; background: linear-gradient(135deg, #dbeafe, #ccfbf1); overflow: hidden; }
+.quantity-input { width: 5rem; }
+.navbar .btn-link.nav-link { text-decoration: none; }
+/* Long names, emails and addresses must never force sideways scrolling (NFR-USE-01). */
+.text-break-anywhere { overflow-wrap: anywhere; }

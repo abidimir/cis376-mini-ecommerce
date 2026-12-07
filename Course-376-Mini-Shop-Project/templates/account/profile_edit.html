@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, textarea, form_alert, breadcrumbs %}
+{% block title %}Edit profile - Mini Shop{% endblock %}
+{% block breadcrumb %}{{ breadcrumbs([('Profile', url_for('profile')), ('Edit profile', none)]) }}{% endblock %}
+{% block content %}
+  <form method="post" action="{{ url_for('profile_edit') }}" class="card card-body shadow-sm mx-auto p-4 needs-validation" style="max-width: 34rem" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h1 class="h3 fw-bold">Edit profile</h1>
+    {{ form_alert(errors) }}
+    {{ field('full_name', 'Full name', form, errors, default=customer.full_name, autocomplete='name', hint='Enter your full name (at least 2 characters).', extra={'minlength': 2, 'maxlength': 150}) }}
+    {{ field('email', 'Email', form, errors, type='email', default=customer.email, autocomplete='email', hint='Enter a valid email address, like name@example.com.', extra={'maxlength': 254}) }}
+    {{ textarea('shipping_address', 'Shipping address', form, errors, default=customer.shipping_address, autocomplete='street-address', hint='Enter a shipping address of at least 10 characters.', extra={'minlength': 10, 'maxlength': 500}) }}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary">Save changes</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('profile') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

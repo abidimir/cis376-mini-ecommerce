@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Product unavailable - Mini Shop{% endblock %}
+{% block content %}
+  <div class="text-center py-5">
+    <h1 class="h2 fw-bold">This product is no longer available</h1>
+    <p class="text-secondary">It may have been removed from the store or hidden by the shop owner.</p>
+    <a class="btn btn-primary" href="{{ url_for('catalog') }}">Browse other products</a>
+  </div>
+{% endblock %}

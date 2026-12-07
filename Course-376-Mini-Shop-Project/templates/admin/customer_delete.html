@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete customer - Mini Shop{% endblock %}
+{% block content %}
+  {% set active = 'customers' %}
+  {% include "admin/_nav.html" %}
+  <div class="card card-body shadow-sm mx-auto p-4" style="max-width: 34rem">
+    <h1 class="h3 fw-bold">Are you sure?</h1>
+    <p>You are about to delete the account of <strong class="text-break-anywhere">{{ customer.full_name }}</strong> ({{ customer.email }}).</p>
+    <p class="text-secondary">
+      The account will be deactivated and the customer will no longer be able to log in.
+      {% if order_count %}Their {{ order_count }} past order{{ '' if order_count == 1 else 's' }} will be kept.{% else %}They have no past orders.{% endif %}
+      You can enable the account again later from the customer list.
+    </p>
+    <form method="post" action="{{ url_for('admin_customer_delete', customer_id=customer.id) }}" class="d-flex flex-wrap gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="confirm" value="yes">
+      <button class="btn btn-danger">Yes, delete account</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_customers') }}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

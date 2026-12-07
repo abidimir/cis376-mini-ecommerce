@@ -1,12 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Order confirmed - Mini Shop{% endblock %}
+{% from "_macros.html" import order_items_table, order_status_badge %}
+{% block title %}Order received - Mini Shop{% endblock %}
 {% block content %}
-  <div class="card card-body shadow-sm text-center mx-auto p-5" style="max-width: 42rem">
-    <div class="display-3 text-success">✓</div>
-    <h1 class="fw-bold">Order received</h1>
-    <p class="text-secondary">Thanks, {{ order.customer_name }}. Your mock order number is <strong>#{{ order.id }}</strong>.</p>
-    <p>Total: <strong>${{ '%.2f'|format(order.total) }}</strong></p>
-    <a href="/">Return to products</a>
+  <div class="mx-auto" style="max-width: 46rem">
+    <div class="alert alert-success" role="status">
+      <h1 class="h3 fw-bold mb-1">Order received</h1>
+      <p class="mb-0">Thank you, {{ order.customer_name }}. Your order number is <strong>#{{ order.id }}</strong>.</p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Receipt</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Order number</dt><dd class="col-sm-8">#{{ order.id }}</dd>
+          <dt class="col-sm-4">Placed on</dt><dd class="col-sm-8">{{ order.created_at|datetime }}</dd>
+          <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ order_status_badge(order.status) }}</dd>
+          <dt class="col-sm-4">Name</dt><dd class="col-sm-8 text-break-anywhere">{{ order.customer_name }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break-anywhere">{{ order.email }}</dd>
+          <dt class="col-sm-4">Delivery address</dt><dd class="col-sm-8 text-break-anywhere">{{ order.address }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Items</h2>
+        {{ order_items_table(order) }}
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% if current_customer %}<a class="btn btn-primary" href="{{ url_for('order_history') }}">View Orders</a>{% endif %}
+      <a class="btn btn-outline-primary" href="{{ url_for('catalog') }}">Continue Shopping</a>
+    </div>
+    {% if not current_customer and not current_admin %}
+      <p class="form-text mt-3">Keep this page for your records. <a href="{{ url_for('signup') }}">Create an account</a> to see your order history next time.</p>
+    {% endif %}
   </div>
 {% endblock %}
-

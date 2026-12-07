@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import customer_status_badge %}
+{% block title %}Admin customers - Mini Shop{% endblock %}
+{% block content %}
+  {% set active = 'customers' %}
+  {% include "admin/_nav.html" %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="display-6 fw-bold mb-0">Customers</h1>
+      <p class="text-secondary mb-0">Create, update, disable or deactivate customer accounts.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin_customer_new') }}">Add customer</a>
+  </div>
+
+  {% if customers %}
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Customer</th><th>Status</th><th class="text-end d-none d-md-table-cell">Orders</th><th class="text-end">Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for customer in customers %}
+              <tr>
+                <td class="text-break-anywhere">
+                  <div class="fw-semibold">{{ customer.full_name }}</div>
+                  <div class="small text-secondary">{{ customer.email }}</div>
+                </td>
+                <td>{{ customer_status_badge(customer.status) }}</td>
+                <td class="text-end d-none d-md-table-cell">
+                  {% set count = order_counts.get(customer.id, 0) %}
+                  {% if count %}<a href="{{ url_for('admin_orders', customer=customer.id) }}">{{ count }}</a>{% else %}0{% endif %}
+                </td>
+                <td>
+                  <div class="d-flex flex-wrap justify-content-end gap-1">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_customer_edit', customer_id=customer.id) }}" aria-label="Edit {{ customer.full_name }}">Edit</a>
+                    <form method="post" action="{{ url_for('admin_customer_status', customer_id=customer.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      {% if customer.status == 'active' %}
+                        <input type="hidden" name="action" value="disable">
+                        <button class="btn btn-sm btn-outline-secondary" aria-label="Disable {{ customer.full_name }}">Disable</button>
+                      {% else %}
+                        <input type="hidden" name="action" value="enable">
+                        <button class="btn btn-sm btn-outline-success" aria-label="Enable {{ customer.full_name }}">Enable</button>
+                      {% endif %}
+                    </form>
+                    {% if customer.status != 'deleted' %}
+                      <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin_customer_delete_page', customer_id=customer.id) }}" aria-label="Delete {{ customer.full_name }}">Delete</a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-secondary">No customer accounts have been created yet.</div>
+  {% endif %}
+{% endblock %}
