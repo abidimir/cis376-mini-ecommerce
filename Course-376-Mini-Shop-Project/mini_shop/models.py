@@ -51,6 +51,23 @@ class Admin(Base):
         return password_hasher.verify(password, self.password_hash)
 
 
+class Customer(Base):
+    __tablename__ = "customers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    email: Mapped[str] = mapped_column(
+        String(200), unique=True, nullable=False, index=True
+    )
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    def set_password(self, password: str):
+        self.password_hash = password_hasher.hash(password)
+
+    def check_password(self, password: str):
+        return password_hasher.verify(password, self.password_hash)
+
+
 class Order(Base):
     __tablename__ = "orders"
     id: Mapped[int] = mapped_column(primary_key=True)

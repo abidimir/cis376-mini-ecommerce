@@ -12,6 +12,7 @@ htmlcov/
 
 # Local config and data
 .env
+.env.example
 instance/
 *.db
 

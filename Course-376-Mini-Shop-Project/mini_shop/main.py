@@ -21,8 +21,8 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from .database import SessionLocal
-from .models import Admin, Category, Order, OrderItem, Product
-from .schemas import CheckoutForm, ProductForm
+from .models import Admin, Customer, Category, Order, OrderItem, Product
+from .schemas import CheckoutForm, ProductForm, SignupForm
 
 
 app = Flask(
@@ -70,6 +70,7 @@ def shared_page_values():
         "messages": messages,
         "cart_count": sum(session.get("cart", {}).values()),
         "current_admin": session.get("admin_username"),
+        "current_customer": session.get("customer_name"),
     }
 
 
@@ -428,6 +429,88 @@ def admin_category_delete(category_id):
         get_db().commit()
         flash("Category deleted.", "success")
     return redirect(url_for("admin_dashboard"), code=303)
+
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "GET":
+        return render_template("signup.html")
+
+    check_csrf()
+
+    values = {
+        "name": request.form.get("name", "").strip(),
+        "email": request.form.get("email", "").strip().lower(),
+        "password": request.form.get("password", ""),
+    }
+
+    try:
+        form = SignupForm(**values)
+    except ValidationError as error:
+        flash("Please check your information. Password must be at least 8 characters.", "danger")
+        return render_template("signup.html"), 422
+
+    database = get_db()
+
+    existing = database.scalar(
+        select(Customer).where(Customer.email == str(form.email).lower())
+    )
+
+    if existing:
+        flash("An account with this email already exists.", "danger")
+        return render_template("signup.html"), 409
+
+    customer = Customer(
+        name=form.name,
+        email=str(form.email).lower(),
+    )
+    customer.set_password(form.password)
+
+    database.add(customer)
+    database.commit()
+
+    session.clear()
+    session["customer_id"] = customer.id
+    session["customer_name"] = customer.name
+    session["csrf_token"] = secrets.token_urlsafe(32)
+
+    flash("Your account was created successfully!", "success")
+    return redirect(url_for("catalog"), code=303)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+
+    check_csrf()
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    customer = get_db().scalar(
+        select(Customer).where(Customer.email == email)
+    )
+
+    if customer is None or not customer.check_password(password):
+        flash("Invalid email or password.", "danger")
+        return render_template("login.html"), 401
+
+    session.clear()
+    session["customer_id"] = customer.id
+    session["customer_name"] = customer.name
+    session["csrf_token"] = secrets.token_urlsafe(32)
+
+    flash(f"Welcome back, {customer.name}!", "success")
+    return redirect(url_for("catalog"), code=303)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    check_csrf()
+    session.clear()
+    flash("You have been logged out.", "success")
+    return redirect(url_for("catalog"), code=303)
 
 
 @app.errorhandler(404)
